@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse - Live Updates & Sharing</title>
+    <meta name="description" content="Stay up to date with Google Cloud BigQuery release notes. Search, filter, inspect, and share updates on X (formerly Twitter) with a single click.">
+    <!-- Google Fonts: Outfit for headings, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Background Gradient Elements for Premium Aesthetic -->
+    <div class="bg-blur-blob blob-1"></div>
+    <div class="bg-blur-blob blob-2"></div>
+
+    <!-- Main App Wrapper -->
+    <div class="app-container">
+        <!-- Sticky Navigation Header -->
+        <header class="app-header" id="appHeader">
+            <div class="header-content">
+                <div class="logo-area">
+                    <div class="logo-icon-wrapper">
+                        <!-- Custom SVG BigQuery Release Pulse Logo -->
+                        <svg class="logo-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/svg">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#logoGrad1)" stroke="#818cf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <defs>
+                                <linearGradient id="logoGrad1" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#818cf8"/>
+                                    <stop offset="1" stop-color="#4f46e5"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="app-title">BigQuery Release Pulse</h1>
+                        <p class="app-subtitle">Track, filter, and share the latest Google Cloud BigQuery developments</p>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="cache-indicator" id="cacheIndicator">
+                        <span class="indicator-dot"></span>
+                        <span class="indicator-text" id="cacheStatusText">Initializing...</span>
+                    </div>
+                    <button id="refreshBtn" class="btn btn-primary" title="Refresh release notes">
+                        <!-- Sync / Refresh SVG icon -->
+                        <svg class="icon-refresh" id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        </svg>
+                        <span id="btnText">Refresh Feed</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="main-layout">
+            <!-- Sidebar with Filters and Statistics -->
+            <aside class="sidebar">
+                <!-- Analytics Card -->
+                <div class="stats-card">
+                    <h2 class="card-title">Distribution</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item active" id="filter-all-card" onclick="setCategoryFilter('all')">
+                            <span class="stat-label">Total</span>
+                            <span class="stat-value" id="count-all">0</span>
+                        </div>
+                        <div class="stat-item stat-feature" id="filter-feature-card" onclick="setCategoryFilter('feature')">
+                            <span class="stat-label">Features</span>
+                            <span class="stat-value" id="count-feature">0</span>
+                        </div>
+                        <div class="stat-item stat-change" id="filter-change-card" onclick="setCategoryFilter('change')">
+                            <span class="stat-label">Changes</span>
+                            <span class="stat-value" id="count-change">0</span>
+                        </div>
+                        <div class="stat-item stat-issue" id="filter-issue-card" onclick="setCategoryFilter('issue')">
+                            <span class="stat-label">Issues</span>
+                            <span class="stat-value" id="count-issue">0</span>
+                        </div>
+                        <div class="stat-item stat-deprecation" id="filter-deprecation-card" onclick="setCategoryFilter('deprecation')">
+                            <span class="stat-label">Deprecations</span>
+                            <span class="stat-value" id="count-deprecation">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Selection / Twitter Quick Help Panel -->
+                <div class="help-card">
+                    <h3 class="help-title">Sharing Guidelines</h3>
+                    <p class="help-text">Click the 𝕏 Share button on any release card to immediately compose a post containing that update. Or, select multiple cards to draft a digest of updates.</p>
+                    <div class="help-tip">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+                        </svg>
+                        <span>X Web Intent parses formatted snippets under 280 characters safely.</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Release Notes Stream Content -->
+            <section class="content-stream">
+                <!-- Search and Controls bar -->
+                <div class="controls-bar">
+                    <div class="search-wrapper">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Search by feature, keyword, or text..." aria-label="Search release notes">
+                        <button id="clearSearchBtn" class="clear-search-btn" title="Clear search" style="display: none;">&times;</button>
+                    </div>
+
+                    <div class="filter-controls">
+                        <div class="select-wrapper">
+                            <select id="sortBy" aria-label="Sort Order">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Filter Tags Display -->
+                <div class="active-filters-row" id="activeFiltersRow" style="display: none;">
+                    <span class="filter-tag-label">Active filters:</span>
+                    <span id="activeFiltersContainer"></span>
+                    <button class="btn-text-link" onclick="clearAllFilters()">Clear All</button>
+                </div>
+
+                <!-- Notes Container / Stream -->
+                <div id="notesContainer" class="notes-container">
+                    <!-- Skeleton loaders will be dynamically placed here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Floating Share Drawer (Appears when cards are selected) -->
+    <div class="share-drawer" id="shareDrawer">
+        <div class="share-drawer-content">
+            <div class="drawer-info">
+                <span class="selected-count-badge" id="selectedCount">0</span>
+                <span class="drawer-text" id="drawerText">updates selected to share.</span>
+            </div>
+            <div class="drawer-actions">
+                <button class="btn btn-secondary" onclick="clearSelection()">Cancel</button>
+                <button class="btn btn-tweet-gradient" id="tweetSelectedBtn">
+                    <!-- X / Twitter SVG Logo -->
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Tweet Combined Digest</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span class="toast-message" id="toastMessage">Action completed!</span>
+        </div>
+    </div>
+</body>
+</html>
